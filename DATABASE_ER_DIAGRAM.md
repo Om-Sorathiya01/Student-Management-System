@@ -144,10 +144,118 @@ erDiagram
 
 ---
 
+## 🔷 Strong vs Weak Entity Classification
+
+### **Strong Entities** ▓▓
+**Definition:** Entities that can exist independently without depending on other entities. They have their own unique primary key.
+
+#### In This System:
+
+1. **USERS** ▓▓ (👤)
+   - **Why Strong:** Core authentication entity that exists independently
+   - **Independence:** Can exist without being a student, faculty, or admin
+   - **Purpose:** Foundation for all user types
+   - **Key:** Has its own independent `user_id` primary key
+
+2. **COURSES** ▓▓ (📚)
+   - **Why Strong:** Course catalog exists independently of students or faculty
+   - **Independence:** Courses can be defined before anyone enrolls or teaches them
+   - **Purpose:** Academic curriculum repository
+   - **Key:** Has its own independent `course_id` primary key
+
+---
+
+### **Weak Entities** ░░
+**Definition:** Entities that cannot exist independently and depend on strong entities for their existence. Often existence-dependent on parent entity.
+
+#### In This System:
+
+1. **STUDENTS** ░░ (👨‍🎓) - *Depends on USERS*
+   - **Dependency:** Cannot exist without a corresponding user account
+   - **Relationship:** 1:1 with Users (IS-A relationship)
+   - **Cascade:** If user account deleted, student profile is deleted
+   - **Rationale:** Student profile is an extension of a user account
+
+2. **FACULTY** ░░ (👨‍🏫) - *Depends on USERS*
+   - **Dependency:** Cannot exist without a corresponding user account
+   - **Relationship:** 1:1 with Users (IS-A relationship)
+   - **Cascade:** If user account deleted, faculty profile is deleted
+   - **Rationale:** Faculty profile is an extension of a user account
+
+3. **ENROLLMENT** ░░ (📝) - *Depends on STUDENTS & COURSES*
+   - **Dependency:** Meaningless without both student and course
+   - **Type:** Junction/Associative entity
+   - **Cascade:** Deleted when either student or course is removed
+   - **Rationale:** Represents relationship between students and courses
+
+4. **COURSE_ASSIGNMENT** ░░ (🎓) - *Depends on FACULTY & COURSES*
+   - **Dependency:** Meaningless without both faculty and course
+   - **Type:** Junction/Associative entity
+   - **Cascade:** Deleted when either faculty or course is removed
+   - **Rationale:** Represents teaching relationship
+
+5. **ATTENDANCE** ░░ (✅) - *Depends on STUDENTS & COURSES*
+   - **Dependency:** Cannot track attendance without student and course
+   - **Cascade:** Deleted when student or course is removed
+   - **Rationale:** Records are transaction-like, tied to specific enrollments
+
+6. **GRADES** ░░ (📊) - *Depends on STUDENTS & COURSES*
+   - **Dependency:** Cannot record grades without student and course
+   - **Cascade:** Deleted when student or course is removed
+   - **Rationale:** Assessment records tied to specific enrollments
+
+7. **FEES** ░░ (💰) - *Depends on STUDENTS*
+   - **Dependency:** Fee records are specific to individual students
+   - **Cascade:** Deleted when student is removed from system
+   - **Rationale:** Cannot have fees without a student to charge
+
+8. **TIMETABLE** ░░ (🕐) - *Depends on COURSES & FACULTY*
+   - **Dependency:** Schedule entries require both course and faculty
+   - **Cascade:** Deleted when course or faculty is removed
+   - **Rationale:** Represents when/where a course is taught
+
+9. **ANNOUNCEMENTS** ░░ (📢) - *Depends on USERS*
+   - **Dependency:** Every announcement must be posted by a user
+   - **Cascade:** Deleted or orphaned when posting user is removed
+   - **Rationale:** Maintains audit trail through posted_by
+
+---
+
+### 📊 Entity Summary
+
+| Entity Type | Count | Entities |
+|-------------|-------|----------|
+| **Strong Entities** ▓▓ | 2 | Users, Courses |
+| **Weak Entities** ░░ | 9 | Students, Faculty, Enrollment, Course_Assignment, Attendance, Grades, Fees, Timetable, Announcements |
+| **Junction Tables** | 2 | Enrollment, Course_Assignment |
+| **Total Entities** | 11 | All tables |
+
+---
+
+### 🎯 Design Benefits
+
+**Strong Entity Independence:**
+- Users and Courses form the backbone of the system
+- Can be defined and managed before operational data is entered
+- Provides stable reference points for weak entities
+
+**Weak Entity Dependency:**
+- Ensures data integrity through cascade operations
+- Prevents orphaned records (e.g., student without user)
+- Simplifies database maintenance and cleanup
+- Maintains referential integrity automatically
+
+**Junction Table Pattern:**
+- Enrollment and Course_Assignment enable Many-to-Many relationships
+- Flexible course-student and course-faculty assignments
+- Additional attributes (academic_year, status) enriched the relationship
+
+---
+
 ## 📋 Table Descriptions
 
-### 1. **Users** 👤
-**Purpose:** Central authentication table for all system users
+### 1. **Users** 👤 **[STRONG ENTITY]** ▓▓
+**Purpose:** Central authentication table for all system users (Independent Entity)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -165,8 +273,8 @@ erDiagram
 
 ---
 
-### 2. **Students** 👨‍🎓
-**Purpose:** Stores detailed student information
+### 2. **Students** 👨‍🎓 **[WEAK ENTITY]** ░░
+**Purpose:** Stores detailed student information (Depends on USERS)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -192,8 +300,8 @@ erDiagram
 
 ---
 
-### 3. **Faculty** 👨‍🏫
-**Purpose:** Stores faculty member information
+### 3. **Faculty** 👨‍🏫 **[WEAK ENTITY]** ░░
+**Purpose:** Stores faculty member information (Depends on USERS)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -214,8 +322,8 @@ erDiagram
 
 ---
 
-### 4. **Courses** 📚
-**Purpose:** Stores course information
+### 4. **Courses** 📚 **[STRONG ENTITY]** ▓▓
+**Purpose:** Stores course information (Independent Entity)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -236,8 +344,8 @@ erDiagram
 
 ---
 
-### 5. **Course_Assignment** 🎓
-**Purpose:** Links faculty to courses they teach
+### 5. **Course_Assignment** 🎓 **[WEAK ENTITY]** ░░
+**Purpose:** Links faculty to courses they teach (Junction Table - Depends on FACULTY & COURSES)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -253,8 +361,8 @@ erDiagram
 
 ---
 
-### 6. **Enrollment** 📝
-**Purpose:** Tracks student course enrollments
+### 6. **Enrollment** 📝 **[WEAK ENTITY]** ░░
+**Purpose:** Tracks student course enrollments (Junction Table - Depends on STUDENTS & COURSES)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -273,8 +381,8 @@ erDiagram
 
 ---
 
-### 7. **Attendance** ✅
-**Purpose:** Records student attendance for each course
+### 7. **Attendance** ✅ **[WEAK ENTITY]** ░░
+**Purpose:** Records student attendance for each course (Depends on STUDENTS & COURSES)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -291,8 +399,8 @@ erDiagram
 
 ---
 
-### 8. **Grades** 📊
-**Purpose:** Stores student assessment grades
+### 8. **Grades** 📊 **[WEAK ENTITY]** ░░
+**Purpose:** Stores student assessment grades (Depends on STUDENTS & COURSES)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -311,8 +419,8 @@ erDiagram
 
 ---
 
-### 9. **Fees** 💰
-**Purpose:** Manages student fee payments
+### 9. **Fees** 💰 **[WEAK ENTITY]** ░░
+**Purpose:** Manages student fee payments (Depends on STUDENTS)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -330,8 +438,8 @@ erDiagram
 
 ---
 
-### 10. **Announcements** 📢
-**Purpose:** System-wide announcements and notices
+### 10. **Announcements** 📢 **[WEAK ENTITY]** ░░
+**Purpose:** System-wide announcements and notices (Depends on USERS)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -347,8 +455,8 @@ erDiagram
 
 ---
 
-### 11. **Timetable** 🕐
-**Purpose:** Course scheduling and timetable management
+### 11. **Timetable** 🕐 **[WEAK ENTITY]** ░░
+**Purpose:** Course scheduling and timetable management (Depends on COURSES & FACULTY)
 
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
@@ -467,6 +575,9 @@ Faculty (M) ─────── (N) Courses [via Course_Assignment]
 ## 📊 Database Statistics
 
 - **Total Tables:** 11
+- **Strong Entities:** 2 (Users, Courses)
+- **Weak Entities:** 9 (All others)
+- **Junction Tables:** 2 (Enrollment, Course_Assignment)
 - **Total Relationships:** 17
 - **Primary Keys:** 11
 - **Foreign Keys:** 17
@@ -499,7 +610,16 @@ Faculty (M) ─────── (N) Courses [via Course_Assignment]
 
 ---
 
-## 🎓 Created By: Enhanced Student Management System v2.0
+## 🎓 Enhanced Student Management System v3.0
 
-**Repository:** https://github.com/sorathiyaom089/Student-Management-System.git
+**Version:** 3.0 - Now with Strong/Weak Entity Classification  
+**Repository:** https://github.com/sorathiyaom089/Student-Management-System.git  
+**Last Updated:** November 8, 2025
+
+### What's New in v3.0:
+✅ **Strong vs Weak Entity Classification** - Clear identification of entity types  
+✅ **Design Rationale** - Detailed explanations for each classification  
+✅ **Enhanced Documentation** - Comprehensive entity dependency analysis  
+✅ **Visual Indicators** - ▓▓ for Strong, ░░ for Weak entities  
+✅ **Educational Value** - Perfect for learning database design principles
 

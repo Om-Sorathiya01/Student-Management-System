@@ -472,8 +472,8 @@ This is an academic project, but contributions and suggestions are welcome!
 ## 🎓 Academic Information
 
 - **Course**: Database Management Systems (DBMS)
-- **Student**: Pranvkumar Kshirsagar
-- **SAP ID**: 590011587
+- **Student**: Sorathiya Om
+- **SAP ID**: 590014492
 - **University**: University of Petroleum and Energy Studies (UPES)
 - **Semester**: Fall 2025
 - **Year**: 2025
@@ -485,21 +485,15 @@ This is an academic project, but contributions and suggestions are welcome!
 This project is created for educational purposes as part of the DBMS course at UPES.
 
 **License**: Educational Use Only  
-**Copyright**: © 2025 Pranvkumar Kshirsagar
+**Copyright**: © 2025 Sorathiya Om
 
 All rights reserved. This code is provided for educational and portfolio purposes only.
 
 ---
 
-## 📧 Contact & Support
-
-**Developer**: Pranvkumar Kshirsagar  
-**Email**: pranvkumar.11587@stu.upes.ac.in  
-**GitHub**: [@Pranvkumar](https://github.com/Pranvkumar)  
-**Repository**: [Student-Management-System](https://github.com/Pranvkumar/Student-Management-System)
 
 ### Get Help
-- 🐛 Report bugs via [GitHub Issues](https://github.com/Pranvkumar/Student-Management-System/issues)
+
 - 💬 Ask questions via email
 - 🔀 Suggest improvements via Pull Requests
 

@@ -11,7 +11,7 @@ INSERT INTO Users (username, password, role, email) VALUES
 ('prof.williams', 'faculty123', 'faculty', 'prof.williams@university.edu');
 
 INSERT INTO Students (user_id, first_name, last_name, date_of_birth, gender, phone, address, enrollment_date, program, semester, status) VALUES
-(2, 'John', 'Doe', '2003-05-15', 'Male', '9876543210', '123 Main St, Mumbai', '2023-08-01', 'Computer Science', 3, 'Active'),
+(2, 'Ram', 'Gupta', '2003-05-15', 'Male', '9876543210', '123 Main St, Mumbai', '2023-08-01', 'Computer Science', 3, 'Active'),
 (3, 'Sarah', 'Williams', '2003-08-22', 'Female', '9876543211', '456 Park Ave, Delhi', '2023-08-01', 'Computer Science', 3, 'Active'),
 (4, 'Mike', 'Brown', '2004-01-10', 'Male', '9876543212', '789 Lake Rd, Bangalore', '2024-08-01', 'Information Technology', 1, 'Active'),
 (5, 'Emma', 'Davis', '2003-11-30', 'Female', '9876543213', '321 Hill St, Pune', '2023-08-01', 'Computer Science', 3, 'Active');

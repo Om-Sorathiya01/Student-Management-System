@@ -1,25 +1,30 @@
 ╔══════════════════════════════════════════════════════════════════════════════════════╗
 ║                    STUDENT MANAGEMENT SYSTEM - ER DIAGRAM                            ║
 ║                             Database: student_management_system                      ║
+║                                                                                      ║
+║  Legend: ▓▓ = STRONG ENTITY  |  ░░ = WEAK ENTITY                                    ║
+║          ══ = TOTAL PARTICIPATION  |  ── = PARTIAL PARTICIPATION                    ║
 ╚══════════════════════════════════════════════════════════════════════════════════════╝
 
 
-┌─────────────────────────┐
-│        USERS 👤         │
-├─────────────────────────┤
-│ PK: user_id            │
-│ UK: username           │
-│ UK: email              │
-│     password           │
-│     role (ENUM)        │
-│     created_at         │
-└──────────┬──────────────┘
-           │
+╔═════════════════════════╗
+║   USERS 👤 [STRONG] ▓▓  ║
+╠═════════════════════════╣
+║ PK: user_id            ║
+║ UK: username           ║
+║ UK: email              ║
+║     password           ║
+║     role (ENUM)        ║
+║     created_at         ║
+╚══════════┬══════════════╝
+           │ (PARTIAL ──)
+           │ "has_profile" (1:1)
            ├──────────────┐
            │              │
-           ▼              ▼
+           ▼ (TOTAL ══)   ▼ (TOTAL ══)
 ┌──────────────────┐  ┌──────────────────┐
-│   STUDENTS 👨‍🎓   │  │   FACULTY 👨‍🏫    │
+│ STUDENTS [WEAK]░░│  │ FACULTY [WEAK] ░░│
+│      👨‍🎓         │  │      👨‍🏫         │
 ├──────────────────┤  ├──────────────────┤
 │ PK: student_id   │  │ PK: faculty_id   │
 │ FK: user_id (1:1)│  │ FK: user_id (1:1)│
@@ -34,25 +39,27 @@
 │     semester     │  │                  │
 │     status       │  │                  │
 └────┬─────────────┘  └────┬─────────────┘
+     │(PARTIAL ──)          │(PARTIAL ──)
+     │"enrolls_in" (M:N)    │"teaches" (M:N)
      │                      │
-     │                      │
-     │                      │
-     │    ┌──────────────────────┐
-     │    │     COURSES 📚        │
-     │    ├──────────────────────┤
-     │    │ PK: course_id        │
-     ├────│ UK: course_code      │
-     │    │     course_name      │
-     │    │     credits          │
-     │    │     department       │
-     │    │     semester         │
-     │    │     description      │
-     │    └─────┬────────────────┘
-     │          │
-     │          │
+     │    ╔══════════════════════╗
+     │    ║ COURSES [STRONG] ▓▓ ║
+     │    ║      📚              ║
+     │    ╠══════════════════════╣
+     │    ║ PK: course_id        ║
+     ├────║ UK: course_code      ║(PARTIAL ──)
+     │    ║     course_name      ║
+     │    ║     credits          ║
+     │    ║     department       ║
+     │    ║     semester         ║
+     │    ║     description      ║
+     │    ╚═════┬════════════════╝
+     │          │(PARTIAL ──)
+     │          │"assigned_to" (M:N)
      ▼          ▼
 ┌────────────────────┐      ┌──────────────────────┐
-│   ENROLLMENT 📝    │      │ COURSE_ASSIGNMENT 🎓│
+│ ENROLLMENT [WEAK]░░│      │COURSE_ASSIGNMENT[WK]░│
+│       📝           │      │       🎓             │
 ├────────────────────┤      ├──────────────────────┤
 │ PK: enrollment_id  │      │ PK: assignment_id    │
 │ FK: student_id     │      │ FK: course_id        │
@@ -61,35 +68,114 @@
 │     academic_year  │      │     semester         │  │
 │     status         │      └──────────────────────┘  │
 └────────────────────┘                                │
-                                                      │
-┌─────────────────────────────────────────────────────┘
-│
-│     ┌──────────────────┐      ┌──────────────────┐
-│     │  ATTENDANCE ✅   │      │    GRADES 📊     │
-│     ├──────────────────┤      ├──────────────────┤
-└─────│ PK: attendance_id│      │ PK: grade_id     │
-      │ FK: student_id   │      │ FK: student_id   │
-      │ FK: course_id    │      │ FK: course_id    │
-      │     attend_date  │      │     assessment_tp│
-      │     status       │      │     marks_obtnd  │
-      │     remarks      │      │     max_marks    │
-      └──────────────────┘      │     grade_letter │
-                                │     academic_year│
-                                └──────────────────┘
-
-┌──────────────────┐      ┌──────────────────┐      ┌──────────────────┐
-│    FEES 💰       │      │ ANNOUNCEMENTS 📢│      │  TIMETABLE 🕐   │
-├──────────────────┤      ├──────────────────┤      ├──────────────────┤
-│ PK: fee_id       │      │ PK: announ_id    │      │ PK: timetable_id │
-│ FK: student_id   │      │ FK: posted_by    │      │ FK: course_id    │
-│     academic_year│      │     title        │      │ FK: faculty_id   │
-│     semester     │      │     content      │      │     day_of_week  │
-│     total_amount │      │     posted_date  │      │     start_time   │
-│     paid_amount  │      │     target_aud   │      │     end_time     │
-│     payment_date │      └──────────────────┘      │     room_number  │
-│     status       │                                └──────────────────┘
+     │(PARTIAL ──)                                    │(PARTIAL ──)
+     │"has_attendance" (1:N)                          │"schedules" (1:N)
+     │     "has_grades" (1:N)                         │
+     │                                                │
+┌────┼────────────────────┐      ┌───────────────────┼────────┐
+│    │(PARTIAL ──)        │(PARTIAL ──)              │        │
+│    ▼                    ▼      │                   ▼        │
+│ ┌──────────────────┐ ┌──────────────────┐ ┌──────────────────┐
+│ │ATTENDANCE [WEAK]░│ │  GRADES [WEAK] ░░│ │TIMETABLE [WEAK]░░│
+│ │       ✅         │ │       📊         │ │       🕐         │
+│ ├──────────────────┤ ├──────────────────┤ ├──────────────────┤
+│ │ PK: attendance_id│ │ PK: grade_id     │ │ PK: timetable_id │
+│ │ FK: student_id   │ │ FK: student_id   │ │ FK: course_id    │
+│ │ FK: course_id    │ │ FK: course_id    │ │ FK: faculty_id   │
+│ │     attend_date  │ │     assessment_tp│ │     day_of_week  │
+│ │     status       │ │     marks_obtnd  │ │     start_time   │
+│ │     remarks      │ │     max_marks    │ │     end_time     │
+│ └──────────────────┘ │     grade_letter │ │     room_number  │
+│                      │     academic_year│ └──────────────────┘
+│                      └──────────────────┘
+│(PARTIAL ──)
+│"has_fees" (1:N)         (PARTIAL ──) "posts" (1:N)
+│                                       │
+▼                                       │
+┌──────────────────┐      ┌─────────────┴────┐
+│  FEES [WEAK] ░░  │      │ANNOUNCEMENTS[WK]░│
+│       💰         │      │       📢         │
+├──────────────────┤      ├──────────────────┤
+│ PK: fee_id       │      │ PK: announ_id    │
+│ FK: student_id   │      │ FK: posted_by    │
+│     academic_year│      │     title        │
+│     semester     │      │     content      │
+│     total_amount │      │     posted_date  │
+│     paid_amount  │      │     target_aud   │
+│     payment_date │      └──────────────────┘
+│     status       │
 └──────────────────┘
 
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                        ENTITY TYPES EXPLANATION
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔷 STRONG ENTITIES (▓▓) - Independent Entities
+   - Can exist independently without depending on other entities
+   - Have their own unique primary key
+   - Other entities may depend on them
+   
+   In this system:
+   1. USERS ▓▓ - Independent user accounts (primary authentication entity)
+   2. COURSES ▓▓ - Independent course catalog (exists regardless of students/faculty)
+
+🔸 WEAK ENTITIES (░░) - Dependent Entities
+   - Cannot exist independently; depend on strong entities for their existence
+   - Existence-dependent on parent entity (if parent deleted, these are deleted)
+   - Primary key often includes foreign key from parent entity
+   
+   In this system:
+   1. STUDENTS ░░ - Depends on USERS (no student without user account)
+   2. FACULTY ░░ - Depends on USERS (no faculty without user account)
+   3. ENROLLMENT ░░ - Depends on STUDENTS and COURSES
+   4. COURSE_ASSIGNMENT ░░ - Depends on FACULTY and COURSES
+   5. ATTENDANCE ░░ - Depends on STUDENTS and COURSES
+   6. GRADES ░░ - Depends on STUDENTS and COURSES
+   7. FEES ░░ - Depends on STUDENTS
+   8. TIMETABLE ░░ - Depends on COURSES and FACULTY
+   9. ANNOUNCEMENTS ░░ - Depends on USERS (posted_by relationship)
+
+─────────────────────────────────────────────────────────────────────────────
+
+📋 DESIGN RATIONALE:
+
+WHY USERS is STRONG:
+   - Core authentication entity that exists independently
+   - Can have login credentials without being assigned a role initially
+   - Foundation for all user types (student, faculty, admin)
+
+WHY COURSES is STRONG:
+   - Course catalog exists independently of students or faculty
+   - Courses can be defined before students enroll or faculty is assigned
+   - Referenced by multiple dependent entities
+
+WHY STUDENTS & FACULTY are WEAK:
+   - Cannot exist without a corresponding user account (1:1 relationship)
+   - If user account is deleted, student/faculty profile must be deleted
+   - Represents an "IS-A" relationship (Student IS-A User)
+
+WHY ENROLLMENT, ATTENDANCE, GRADES are WEAK:
+   - Associative entities representing relationships between entities
+   - Meaningless without both parent entities (student AND course)
+   - Cascade deletion: If student or course is deleted, records are removed
+
+WHY FEES is WEAK:
+   - Fee records are specific to individual students
+   - Cannot exist without a student to charge fees to
+   - Deleted when student is removed from system
+
+WHY TIMETABLE is WEAK:
+   - Schedule entries are meaningless without course and faculty
+   - Represents when and where a course is taught by faculty
+   - Deleted if course or faculty is removed
+
+WHY ANNOUNCEMENTS is WEAK:
+   - Every announcement must be posted by a user
+   - Maintains audit trail through posted_by foreign key
+   - If posting user is deleted, announcements are removed
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -111,6 +197,63 @@
 
 ═══════════════════════════════════════════════════════════════════════════════
 
+                        PARTICIPATION CONSTRAINTS
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔹 TOTAL PARTICIPATION (══)
+   - Every entity in the entity set MUST participate in the relationship
+   - Cannot exist without participating in the relationship
+   - Example: Every STUDENT must have a USER account (Total participation)
+
+🔸 PARTIAL PARTICIPATION (──)
+   - Not all entities need to participate in the relationship
+   - Can exist independently without participating
+   - Example: A USER might not be a STUDENT or FACULTY (could be admin)
+
+─────────────────────────────────────────────────────────────────────────────
+
+PARTICIPATION CONSTRAINTS IN THIS SYSTEM:
+
+1. USERS → STUDENTS/FACULTY (has_profile):
+   • USERS: PARTIAL (──) - Not all users are students/faculty (admins exist)
+   • STUDENTS: TOTAL (══) - Every student MUST have a user account
+   • FACULTY: TOTAL (══) - Every faculty MUST have a user account
+
+2. STUDENTS → ENROLLMENT → COURSES (enrolls_in):
+   • STUDENTS: PARTIAL (──) - Students might not be enrolled yet
+   • COURSES: PARTIAL (──) - Courses might have no enrollments yet
+
+3. FACULTY → COURSE_ASSIGNMENT → COURSES (teaches):
+   • FACULTY: PARTIAL (──) - Faculty might not be assigned to courses yet
+   • COURSES: PARTIAL (──) - Courses might not have faculty assigned yet
+
+4. STUDENTS → ATTENDANCE (has_attendance):
+   • STUDENTS: PARTIAL (──) - Students might not have attendance records yet
+
+5. STUDENTS → GRADES (has_grades):
+   • STUDENTS: PARTIAL (──) - Students might not have grades yet
+
+6. STUDENTS → FEES (has_fees):
+   • STUDENTS: PARTIAL (──) - Students might not have fee records yet
+
+7. COURSES → TIMETABLE (schedules):
+   • COURSES: PARTIAL (──) - Courses might not have timetable entries yet
+   • FACULTY: PARTIAL (──) - Faculty might not have scheduled classes yet
+
+8. USERS → ANNOUNCEMENTS (posts):
+   • USERS: PARTIAL (──) - Not all users post announcements
+
+─────────────────────────────────────────────────────────────────────────────
+
+💡 KEY INSIGHT:
+   Weak entities typically have TOTAL participation with their identifying 
+   (parent) entity because they cannot exist independently. However, strong 
+   entities usually have PARTIAL participation as they can exist without 
+   dependent entities.
+
+═══════════════════════════════════════════════════════════════════════════════
+
                         PRIMARY & FOREIGN KEYS
 
 ═══════════════════════════════════════════════════════════════════════════════
@@ -125,50 +268,62 @@ UK = Unique Key (Must be unique across table)
 
 ═══════════════════════════════════════════════════════════════════════════════
 
-1. Users → Students (1:1)
+1. Users → Students (1:1) - Relation: "has_profile"
    - Each user can be ONE student
    - Each student has ONE user account
+   - Participation: Users (PARTIAL ──), Students (TOTAL ══)
 
-2. Users → Faculty (1:1)
+2. Users → Faculty (1:1) - Relation: "has_profile"
    - Each user can be ONE faculty member
    - Each faculty has ONE user account
+   - Participation: Users (PARTIAL ──), Faculty (TOTAL ══)
 
-3. Students → Enrollment → Courses (M:N)
+3. Students → Enrollment → Courses (M:N) - Relation: "enrolls_in"
    - Students can enroll in MANY courses
    - Courses can have MANY students
    - Enrollment is the junction table
+   - Participation: Students (PARTIAL ──), Courses (PARTIAL ──)
 
-4. Faculty → Course_Assignment → Courses (M:N)
+4. Faculty → Course_Assignment → Courses (M:N) - Relation: "teaches"
    - Faculty can teach MANY courses
    - Courses can be taught by MANY faculty
-   - Course_Assignment is the junction table
+   - Course_Assignment is the junction table (also called "assigned_to")
+   - Participation: Faculty (PARTIAL ──), Courses (PARTIAL ──)
 
-5. Students → Attendance (1:N)
+5. Students → Attendance (1:N) - Relation: "has_attendance"
    - One student has MANY attendance records
    - Each attendance record belongs to ONE student
+   - Participation: Students (PARTIAL ──)
 
-6. Students → Grades (1:N)
+6. Students → Grades (1:N) - Relation: "has_grades"
    - One student has MANY grade records
    - Each grade belongs to ONE student
+   - Participation: Students (PARTIAL ──)
 
-7. Students → Fees (1:N)
+7. Students → Fees (1:N) - Relation: "has_fees"
    - One student has MANY fee records
    - Each fee record belongs to ONE student
+   - Participation: Students (PARTIAL ──)
 
-8. Courses → Attendance (1:N)
+8. Courses → Attendance (1:N) - Relation: "has_attendance"
    - One course has MANY attendance records
+   - Participation: Courses (PARTIAL ──)
 
-9. Courses → Grades (1:N)
+9. Courses → Grades (1:N) - Relation: "has_grades"
    - One course has MANY grade records
+   - Participation: Courses (PARTIAL ──)
 
-10. Courses → Timetable (1:N)
+10. Courses → Timetable (1:N) - Relation: "schedules"
     - One course has MANY timetable entries
+    - Participation: Courses (PARTIAL ──)
 
-11. Faculty → Timetable (1:N)
+11. Faculty → Timetable (1:N) - Relation: "schedules"
     - One faculty has MANY timetable entries
+    - Participation: Faculty (PARTIAL ──)
 
-12. Users → Announcements (1:N)
+12. Users → Announcements (1:N) - Relation: "posts"
     - One user can post MANY announcements
+    - Participation: Users (PARTIAL ──)
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -200,8 +355,18 @@ ADMIN MANAGEMENT FLOW:
 
 ═══════════════════════════════════════════════════════════════════════════════
 
+📊 SUMMARY:
+   - Total Entities: 11
+   - Strong Entities: 2 (USERS, COURSES)
+   - Weak Entities: 9 (All others)
+   - Relationships: 12 major relationships
+   - Junction Tables: 2 (ENROLLMENT, COURSE_ASSIGNMENT)
+   - Participation Constraints: Total (══) and Partial (──) specified for all relationships
+
+═══════════════════════════════════════════════════════════════════════════════
+
 Created: November 8, 2025
-Version: 2.0 (Enhanced with Modern UI/UX)
+Version: 3.2 (Added Relation Names + Total/Partial Participation Constraints)
 Repository: https://github.com/sorathiyaom089/Student-Management-System.git
 
 ═══════════════════════════════════════════════════════════════════════════════
